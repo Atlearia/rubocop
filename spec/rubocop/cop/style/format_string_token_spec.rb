@@ -427,6 +427,18 @@ RSpec.describe RuboCop::Cop::Style::FormatStringToken, :config do
   context 'when enforced style is annotated' do
     let(:enforced_style) { :annotated }
 
+    it 'preserves precision with and without digits when autocorrecting' do
+      expect_offense(<<~RUBY)
+        format('%-8.3{foo} %.{foo}', foo: 'abcdef')
+                ^^^^^^^^^^ Prefer annotated tokens [...]
+                           ^^^^^^^ Prefer annotated tokens [...]
+      RUBY
+
+      expect_correction(<<~RUBY)
+        format('%<foo>-8.3s %<foo>.s', foo: 'abcdef')
+      RUBY
+    end
+
     it 'gives a helpful error message' do
       expect_offense(<<~RUBY)
         "%{foo}"
@@ -515,6 +527,18 @@ RSpec.describe RuboCop::Cop::Style::FormatStringToken, :config do
 
   context 'when enforced style is template' do
     let(:enforced_style) { :template }
+
+    it 'preserves precision with and without digits when autocorrecting' do
+      expect_offense(<<~RUBY)
+        format('%<foo>-8.3s %<foo>.s', foo: 'abcdef')
+                ^^^^^^^^^^^ Prefer template tokens [...]
+                            ^^^^^^^^ Prefer template tokens [...]
+      RUBY
+
+      expect_correction(<<~RUBY)
+        format('%-8.3{foo} %.{foo}', foo: 'abcdef')
+      RUBY
+    end
 
     it 'gives a helpful error message' do
       expect_offense(<<~RUBY)

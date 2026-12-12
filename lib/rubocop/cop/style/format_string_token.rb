@@ -210,7 +210,7 @@ module RuboCop
 
           flags = detected_sequence.flags
           width = detected_sequence.width
-          precision = detected_sequence.precision
+          precision = ".#{detected_sequence.precision}" if detected_sequence.precision
           type = detected_sequence.style == :template ? 's' : detected_sequence.type
           correction = case style
                        when :annotated then "%<#{name}>#{flags}#{width}#{precision}#{type}"
